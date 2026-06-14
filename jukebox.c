@@ -378,7 +378,7 @@ void jukebox_run(void)
         if (mmode == MMODE_SEEKING) {
             if (hal_home_sensor()) {
                 mmode = MMODE_AT_HOME;
-            } else if (hal_encoder_pulse()) {
+            } else if (hal_encoder_active()) {
                 /* clear now-playing display when previous record finishes */
                 if (playing) {
                     playing = false;
@@ -424,8 +424,9 @@ void jukebox_run(void)
         }
 
         if (mmode == MMODE_PLAYING) {
-            if (hal_encoder_pulse()) {
-                /* encoder pulse means record finished */
+            /* Original: btfss PORTC,1 / goto mmoden6
+             * Sensor goes inactive (high) when record finishes. */
+            if (!hal_encoder_active()) {
                 mmode = MMODE_SEEKING;
             }
         }

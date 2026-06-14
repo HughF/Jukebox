@@ -22,6 +22,11 @@ typedef enum {
 } Led;
 
 /* -------------------------------------------------------------------------
+ * Initialise all hardware. Call once before jukebox_run().
+ * ------------------------------------------------------------------------- */
+void hal_init(void);
+
+/* -------------------------------------------------------------------------
  * Display
  * Provide 5 bytes of pre-encoded seven-segment data (active-low, same
  * bit order as the Rock-Ola 477 original):
@@ -55,13 +60,13 @@ bool hal_coin_inserted(void);
 /* -------------------------------------------------------------------------
  * Mechanism sensors (all active HIGH after any inversion the HAL handles)
  * hal_home_sensor()    — true when carousel is at the home position
- * hal_encoder_pulse()  — returns true once per rising edge of encoder
- *                        (one pulse per record slot as carousel rotates)
+ * hal_encoder_active() — returns true while the encoder sensor is active
+ *                        (low = slot present; HAL inverts so callers see active-HIGH)
  * hal_side_sensor()    — true = side B, false = side A
  * hal_scan_active()    — true while the scan lever is pressed
  * ------------------------------------------------------------------------- */
 bool hal_home_sensor(void);
-bool hal_encoder_pulse(void);
+bool hal_encoder_active(void);
 bool hal_side_sensor(void);
 bool hal_scan_active(void);
 
