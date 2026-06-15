@@ -1,0 +1,61 @@
+Reference,Value,Footprint,LCSC Part,Description,Qty
+J_PWR,Screw terminal 5mm 2-pin,Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical,C8269,5mm pitch screw terminal 2-pin,1
+D1,1N4007,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,C727102,Rectifier diode 1A 1000V reverse protection,1
+C1,470uF 16V,Capacitor_THT:CP_Radial_D10.0mm_P5.00mm,C176027,470uF 16V electrolytic radial,1
+C2,100nF 50V,Capacitor_SMD:C_0805_2012Metric,C49678,100nF X7R 0805 ceramic capacitor,2
+C3,220uF 10V,Capacitor_THT:CP_Radial_D8.0mm_P3.50mm,C131346,220uF 10V electrolytic radial,1
+C4,100nF 50V,Capacitor_SMD:C_0805_2012Metric,C49678,100nF X7R 0805 ceramic capacitor (same as C2),0
+U_REG,LM7805,Package_TO_SOT_THT:TO-220-3_Vertical,C55509,LM7805 5V 1A linear voltage regulator TO-220,1
+LED_PWR,LED green 3mm,LED_THT:LED_D3.0mm,C72043,3mm green LED power indicator,1
+R_PWRLED,1kΩ,Resistor_SMD:R_0805_2012Metric,C17513,1kΩ 0805 resistor,1
+U1,Raspberry Pi Pico,RaspberryPi:RaspberryPi_Pico_SMD_TH,—,Raspberry Pi Pico (RP2040 module with 2x20 headers),1
+HDR_PICO_L,Socket 20-pin 2.54mm,Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical,C429955,1x20 2.54mm female header (Pico left),1
+HDR_PICO_R,Socket 20-pin 2.54mm,Connector_PinSocket_2.54mm:PinSocket_1x20_P2.54mm_Vertical,C429955,1x20 2.54mm female header (Pico right),1
+C_PICO1,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,Pico VSYS decoupling,1
+C_PICO2,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,Pico 3V3 decoupling,1
+U3,MAX7219CNG,Package_DIP:DIP-24_W7.62mm,C139775,MAX7219 8-digit LED driver DIP-24 (credits display),1
+U4,MAX7219CNG,Package_DIP:DIP-24_W7.62mm,C139775,MAX7219 8-digit LED driver DIP-24 (selection display),1
+R_SET3,15kΩ,Resistor_SMD:R_0805_2012Metric,C17624,MAX7219 RSET resistor for U3 (sets segment current ~15mA),1
+R_SET4,15kΩ,Resistor_SMD:R_0805_2012Metric,C17624,MAX7219 RSET resistor for U4,1
+C_MAX3,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,MAX7219 U3 bypass,1
+C_MAX4,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,MAX7219 U4 bypass,1
+DISP1,7-seg common-cathode 0.56in red,LED_THT:7Segment_LiteOn_LTS-4301xx,C259693,0.56in common-cathode 7-segment LED digit (digit 1),1
+DISP2,7-seg common-cathode 0.56in red,LED_THT:7Segment_LiteOn_LTS-4301xx,C259693,0.56in common-cathode 7-segment LED digit (digit 2),1
+DISP3,7-seg common-cathode 0.56in red,LED_THT:7Segment_LiteOn_LTS-4301xx,C259693,0.56in common-cathode 7-segment LED digit (digit 3),1
+DISP4,7-seg common-cathode 0.56in red,LED_THT:7Segment_LiteOn_LTS-4301xx,C259693,0.56in common-cathode 7-segment LED digit (digit 4),1
+DISP5,7-seg common-cathode 0.56in red,LED_THT:7Segment_LiteOn_LTS-4301xx,C259693,0.56in common-cathode 7-segment LED digit (digit 5),1
+R_NOW,150Ω,Resistor_SMD:R_0805_2012Metric,C17408,LED_NOW current limit,1
+R_YOUR,150Ω,Resistor_SMD:R_0805_2012Metric,C17408,LED_YOUR current limit,1
+R_RESET,150Ω,Resistor_SMD:R_0805_2012Metric,C17408,LED_RESET current limit,1
+R_ADD,150Ω,Resistor_SMD:R_0805_2012Metric,C17408,LED_ADD current limit,1
+LED_NOW,LED red 3mm,LED_THT:LED_D3.0mm,C72046,3mm red LED — Now Playing,1
+LED_YOUR,LED amber 3mm,LED_THT:LED_D3.0mm,C72037,3mm amber LED — Your Selection,1
+LED_RESET,LED red 3mm,LED_THT:LED_D3.0mm,C72046,3mm red LED — Press Reset,1
+LED_ADD,LED green 3mm,LED_THT:LED_D3.0mm,C72043,3mm green LED — Add Credit,1
+J_COIN,JST-XH 2-pin,Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical,C144394,JST XH 2-pin coin switch input,1
+R_COIN,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,Coin input pull-up,1
+C_COIN,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,Coin input debounce filter,1
+J_KBD,JST-XH 4-pin,Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical,C144397,JST XH 4-pin keyboard rows connector,1
+R_K1,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,KBD row 1 pull-up,1
+R_K2,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,KBD row 2 pull-up,1
+R_K3,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,KBD row 3 pull-up,1
+C_K1,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,KBD row 1 filter,1
+C_K2,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,KBD row 2 filter,1
+C_K3,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,KBD row 3 filter,1
+J_MECH_IN,JST-XH 6-pin,Connector_JST:JST_XH_B6B-XH-A_1x06_P2.50mm_Vertical,C144399,JST XH 6-pin mechanism sensor inputs,1
+R_SIDE,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,SIDE pull-up,1
+R_ENC,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,ENCODER pull-up,1
+R_HOME,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,HOME pull-up,1
+R_SCAN,10kΩ,Resistor_SMD:R_0805_2012Metric,C17414,SCAN pull-up,1
+C_SIDE,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,SIDE filter,1
+C_ENC,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,ENCODER filter,1
+C_HOME,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,HOME filter,1
+C_SCAN,100nF,Capacitor_SMD:C_0805_2012Metric,C49678,SCAN filter,1
+J_RUN,JST-XH 3-pin,Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,C144396,JST XH 3-pin RUN output connector,1
+J_PLAY,JST-XH 3-pin,Connector_JST:JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,C144396,JST XH 3-pin PLAY output connector,1
+Q_RUN,BC547,Package_TO_SOT_THT:TO-92_Inline,C8546,NPN transistor TO-92 RUN driver,1
+Q_PLAY,BC547,Package_TO_SOT_THT:TO-92_Inline,C8546,NPN transistor TO-92 PLAY driver,1
+R_RUN_B,1kΩ,Resistor_SMD:R_0805_2012Metric,C17513,RUN transistor base resistor,1
+R_PLAY_B,1kΩ,Resistor_SMD:R_0805_2012Metric,C17513,PLAY transistor base resistor,1
+D_RUN,1N4007,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,C727102,RUN flyback diode,1
+D_PLAY,1N4007,Diode_THT:D_DO-41_SOD81_P10.16mm_Horizontal,C727102,PLAY flyback diode,1
