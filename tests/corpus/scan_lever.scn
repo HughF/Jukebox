@@ -1,0 +1,5 @@
+# Scan lever held across home with nothing queued, then a selection.
+scan 300 4000
+coin 5000 20
+select 5400 1 3 3
+# plays: 34/1

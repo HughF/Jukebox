@@ -1,0 +1,8 @@
+# First digit 3 is invalid -> press-reset lamp; reset; third digit 8 invalid; reset; valid.
+coin 200 20
+select 600 3
+key 2000 60 R
+select 3000 1 1 8
+key 6000 60 R
+select 7000 1 1 1
+# plays: 12/1

@@ -1,0 +1,4 @@
+# Select side 2 while the carousel reports side bit 1: must go round again.
+coin 200 20
+select 600 2 4 0
+# plays: 5/0

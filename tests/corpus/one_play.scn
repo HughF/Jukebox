@@ -1,0 +1,4 @@
+# One coin, select 1-2-3 (side 1, cpos = 3*10+2+1 = 33), let it play.
+coin 200 20
+select 600 1 2 3
+# plays: 33/1

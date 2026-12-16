@@ -1,0 +1,8 @@
+# Long coin pulse, bouncy coin pulses, then two coins in quick succession.
+coin 100 600
+coin 1500 3
+coin 1506 3
+coin 1512 3
+coin 2500 20
+coin 2650 20
+# plays:

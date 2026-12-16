@@ -1,0 +1,10 @@
+# Three credits, three selections queued (FIFO), the last two entered while
+# the carousel is busy. Entries start after the previous ~2.3 s confirm window.
+# Expect plays: slot 1 side 1, slot 80 side 0, slot 26 side 1.
+coin 200 20
+coin 800 20
+coin 1400 20
+select 2000 1 0 0
+select 10000 2 9 7
+select 18000 1 5 2
+# plays: 1/1 80/0 26/1

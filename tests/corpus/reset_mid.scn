@@ -1,0 +1,9 @@
+# Reset during digit 2 and during the confirm window.
+coin 200 20
+# Expect a single play: slot 71 side 1 (1-0-7); 1-4 and 2-4-5 are cancelled.
+select 600 1 4
+key 3000 60 R
+select 4000 2 4 5
+key 7000 60 R
+select 8500 1 0 7
+# plays: 71/1
