@@ -199,9 +199,29 @@ display-board LEDs and lamps.
 
 ### Open before capture
 
-1. Keyboard assembly (#5240x-A, sheet 2 bottom left): how the rows and
-   columns sit relative to the VFD grid levels (+9.6 / -21 V). The Profit
-   Setter reads K1-K4 with 47 k pull-ups to 9 V through a 4050 (IC709).
+1. ~~Keyboard~~ resolved, see "Keyboard assembly #52425-A" below.
 2. Where START MECH (P401-6) lands on the Mech Power board, to confirm
    Q405's collector is that line.
 3. Power-fail detector: keep, or rely on CH32 BOR.
+
+## Keyboard assembly #52425-A (traced 2026-12-16)
+
+4 x 3 matrix, one series diode per key (CR601-CR611), connector P601 (8-way
+0.156", pin 1 unused). Diodes conduct column → row.
+
+| P601 pin | Side | Keys | juke.asm |
+|----------|------|------|----------|
+| 4 | diode (column) | 0, 1, 2 | column 0 (GRID2) |
+| 3 | diode (column) | 3, 4 | column 1 (GRID4 bit) |
+| 7 | diode (column) | 5, 6, 7 | column 2 (GRID3 bit) |
+| 8 | diode (column) | 8, 9, Reset | column 3 (GRID5) |
+| 5 | switch (row) | 0, 3, 5, 8 | KBD1 |
+| 6 | switch (row) | 1, 4, 6, 9 | KBD2 |
+| 2 | switch (row) | 2, 7, Reset | KBD3 |
+
+This is exactly the asm's keys table, so juke.asm was written for this
+keyboard. New board: the keyboard gets its own 3.3 V column outputs, driven
+high in step with the grid scan (the board HAL mirrors the active grid
+bit), and rows are read high through pull-downs. The HAL inverts both, so
+juke_core still sees the PIC's levels (column low = active, row low =
+pressed). The keyboard never sees VFD voltages.
