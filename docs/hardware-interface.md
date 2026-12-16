@@ -158,3 +158,50 @@ money counter, wall box, battery).
   places. The owner will extend the Profit Setter looms (S701/S703/S705) to
   reach it as required.
 - **Free play only**: no coin input. **No wall box** support.
+
+## Board architecture (decided 2026-12-16)
+
+The gating between IC401's pins and the Mech Power board (IC407 AND chain
+into STOP/Q406, IC408 NAND with HOME into RUN/Q405, Schmitt + RC input
+conditioning, the 556 encoder one-shot) is real combinational logic, and
+its polarity can't be fully verified from a scan. So:
+
+**Keep #53560-A's glue circuitry unchanged and replace only IC401
+(MM5799) with the CH32, level-shifted at IC401's pin functions.** The 2017
+board proved that driving those pin functions with juke.asm works, so the
+glue stays correct by construction and juke_core's pin-level HAL maps
+straight on.
+
+| Block | Keep / drop | Notes |
+|-------|-------------|-------|
+| Input conditioning (47 k pull-ups to 9 V, RC, 74C14/4069) for HOME, A-B, SCAN, PLAY | keep | |
+| Encoder: opto → Q401 → 556 one-shot IC402 → pin 4 | keep | |
+| RUN gating IC408 + Q405 driver | keep | |
+| STOP gating IC407 + Q406 driver → P402-1 | keep | |
+| K401 reed relay, music/index LEDs (P402) | keep | driven as on #53560-A |
+| IC401 MM5799 | **replace** | CH32V203 |
+| 9 V → 3.3 V (pins 1, 2, 3, 4, 26 + FUNCTION IN, CLEAR) | new | CD4050 at VDD = 3.3 V (inputs tolerate up to 18 V) |
+| 3.3 V → 9 V (RUN 20, STOP 19, spare) | new | CD40109 or NPN + pull-up |
+| IC403 tri-state bus buffer, data clock/line/enable, scan enable | drop | Profit Setter and Hit Tracker removed |
+| 360 kHz resonator oscillator | drop | |
+| Wall box in, money counter | drop | owner: no wall box, no coins |
+| Battery power (P401-12) | drop | CH32 keeps settings in flash |
+| Power-fail detector | review | CH32 brown-out reset may cover it |
+| Test / load memory / 160 strap / clear switch matrix | drop or map to CH32 GPIO | asm doesn't use them |
+
+P401 pins: 1 9.6 V DC, 2 logic common, 3 —, 4 money counter, 5 scan enable,
+6 START MECH, 7 —, 8 wall box in, 9 data clock out, 10 oscillator out,
+11 data line, 12 battery power.
+
+Added from the Profit Setter (S701/S703/S705 headers; owner extends looms):
+VFD drive (12 lines, source drivers + pull-downs to -21 V), keyboard rows,
+display-board LEDs and lamps.
+
+### Open before capture
+
+1. Keyboard assembly (#5240x-A, sheet 2 bottom left): how the rows and
+   columns sit relative to the VFD grid levels (+9.6 / -21 V). The Profit
+   Setter reads K1-K4 with 47 k pull-ups to 9 V through a 4050 (IC709).
+2. Where START MECH (P401-6) lands on the Mech Power board, to confirm
+   Q405's collector is that line.
+3. Power-fail detector: keep, or rely on CH32 BOR.
