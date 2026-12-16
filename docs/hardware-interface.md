@@ -155,10 +155,10 @@ P403 functions (cross-checked against Mech Cable #3 #52491-A, both ends):
 | 3 | ORN-RED | home switch N.O. contact (marked RUN) |
 | 4 | BRN | A-B switch N.C. → A-B input (47 k pull-up R436, 10 k/10 nF, IC405 → IC401 pin 1) |
 | 5 | WHT-ORN | service scan switch pin 5 |
-| 6 | YEL-RED | opto interrupter #52250-A P501-3 |
-| 7 | TAN-GRN | opto P501-5 (LED / opto supply) |
+| 6 | YEL-RED | opto interrupter #52250-A P501-3 (opto output → R411 → Q401 base) |
+| 7 | TAN-GRN | opto P501-5, fed from VMAINS through R401 4.7 k (LED) |
 | 8 | BLK-WHT | common: switch commons, opto ground |
-| 9 | PINK | opto P501-4 (Q501 output) |
+| 9 | PINK | opto P501-4: +9.6 V opto supply (corrected 2026-12-16; earlier read as the output) |
 | 10 | PUR-WHT | home switch N.C. contact (HOME) → R434 47 k pull-up, 100 k/10 nF, 74C14, 4069 → IC401 pin 3 |
 
 P402 ↔ Mech Power P302 (via Mech Cable #2): 1 GRN-WHT → P302-4 (Q406 STOP
@@ -285,8 +285,25 @@ held in reset.
 
 P402 passive loads: K401 reed relay coil R452 820 R 1/2 W + D413 + C435
 from P402-4; music LED #7 R450 1.5 k from P402-3; index LED #6 R451 1.5 k
-from P402-2; common P402-5. (K401's contacts are not on this sheet: find
-them before layout.)
+from P402-2; common P402-5. D413's orientation puts P402-2/3/4 positive
+relative to the common. Every #53560-A resistor is 1/4 W except R452
+(1/2 W), so the P402 drive is at most about 21 V.
+
+K401's contacts (pins 1-4) pull the filtered PLAY node (the R429/R430/C423
+junction) to GND. The new board replaces K401 with an AC-input LTV-814S
+opto (U8, 2.2 k 2512 series) whose transistor does the same job, so the
+coil drive can be 9-21 V AC or DC.
+
+Q401's emitter return (D404/R412/C402) goes to local GND.
+
+**556 encoder stage (IC402, U9 on the new board).** Timer 1 is a one-shot
+triggered through C401 (27 nF, 22 nF on the new board), R403 33 k and D401
+from the Q401 collector (R402 10 k pull-up). It times on R404 2.2 k + R410
+50 k trim and C404 0.47 uF, with C403 on CV1. OUT1 → C407 → TRIG2 (R405
+33 k, D402). Timer 2 is R406 100 k / C405 0.1 uF (about 11 ms), with C406
+on CV2. OUT2 = ENCODER, plus timer LED #5 through R408 560 R. RESET (pins
+4/10) had R407 10 k to GND and D415 from power-good; on the new board it
+is OUTEN. D411 (battery backup into +9 V) is dropped.
 
 Dropped with IC401: IC401's reset/watchdog (FUNCTION IN pin 8, CLEAR pin 11,
 IC408 1-3/11-13, Q402/Q404, C415/C416, clear switch), test / load memory /
@@ -295,9 +312,13 @@ wall box, battery.
 
 **For the owner to buzz out on the old #53560-A (continuity meter):**
 
-1. P402-6 (PUR-WHT) ↔ P401-7? (it looks like a straight pass-through)
-2. P403-4 (A-B, BRN) ↔ P401-3? (the A-B node also runs towards P401)
-3. K401 reed relay contacts: which pads they connect to.
+1. P402-6 (PUR-WHT) ↔ P401-7? (it looks like a straight pass-through).
+   JP1 on the new board makes this link; it is bridged by default.
+2. P403-4 (A-B, BRN) ↔ P401-3? (the A-B node also runs towards P401).
+   JP2, bridged by default.
+3. ~~K401 reed relay contacts~~: resolved from the scan (see above).
+4. P403-3 (home N.O., ORN-RED): its destination on #53560-A is unknown.
+   The new board brings it to TP1 only.
 
 ## Display loom S705 (selection & display cable #53767-A, traced 2026-12-16)
 
@@ -396,3 +417,26 @@ off the scan, so the new board drives it from a CH32 GPIO through a 9 V
 level shifter and 1 k, with the level set by `board.h`. **Owner check:** with
 the old Profit Setter in, measure P704-9 to ground while a record plays and
 while idle.
+
+## New board as built (hw/, 2026-12-16)
+
+One 4-layer board, 127 x 150 mm (ESTIMATE of the #53560-A outline; the
+owner will confirm with a ruler). P401/P402/P403 are in the old positions.
+The Profit Setter's S705/S701/S703/P704 looms plug in along the left and
+top edges. Stack-up: In1 GND plane, In2 +9 V plane, signals on F/B.
+
+| Block | Parts |
+|-------|-------|
+| Supply | +9.6 V (P401-1) → D1 → +9 V, D2 → VMAINS (as D412/D403); AMS1117-3.3 → +3V3 for the CH32 |
+| MCU | CH32V203C8T6, HSI only, 6-pin WCH-LinkE header (SWD + UART TX) |
+| 9 V → 3.3 V inputs | CD4050 at 3.3 V (U3) |
+| 3.3 V → 9 V outputs | NPN + 10 k pull-up, re-inverted by spare 4069 gates where needed; 100 k base pull-downs keep every output safe in reset |
+| #53560-A glue (kept as traced) | 40106, 4069, 4081, 4011, NE556, MMBTA06 drivers, LTV-814S in place of K401 |
+| VFD (S705) | 12 discrete high sides: GPIO → 4.7 k → MMBT3904 → 4.7 k → MMBT3906 (10 k B-E), collector to the line with 22 k to -21 V. Lit = +9 V |
+| Lamps (S703) | 5 of the same high sides through 100 R |
+| Keyboard (S701) | CH32 columns/rows direct, 1 k series |
+| AUDIO CONTROL (P704-9) | 9 V shifter + 1 k |
+
+S705 pins 2 and 7 (the filament conflict, see above) are selected by the
+3-pad jumpers JP3/JP4 between the VFD F line and filament B. Check S705
+pins 1-2 and 1-7 with an ohmmeter before setting them.

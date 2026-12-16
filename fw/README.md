@@ -58,20 +58,50 @@ the UART setup: SPBRG 25, BRGH, 9600 Bd), so about 0.93 ms. `LOOP_US` in
 `ch32/board.h` paces the CH32 to match, which keeps every loop-counted
 constant unchanged: key hold-off, coin lockout, play pulse, confirm window.
 
+## Pin map
+
+`ch32/board.h` matches the PCB netlist (`hw/gen_capture.py`). Every board
+stage is non-inverting as the CH32 sees it: GPIO high puts +9 V on that VFD
+line or lamp and drives that mechanism signal high. Inputs come through a
+CD4050 and carry the levels the old IC401 socket saw. `jukebox.c` converts
+to the PIC pin levels that `juke_core` works in.
+
+| Function | Pins |
+|----------|------|
+| VFD segments a-g | PD0 PD1 PC15 PA0 PA1 PC13 PC14 (PD0/PD1 = OSC pins, remapped to GPIO; no crystal) |
+| VFD grids (S705-14/12/13/10/11) | PA6 PA4 PA5 PA2 PA3 |
+| Keyboard S701-2..8 | PB3-PB9 (columns driven high, rows pulled down inside the chip) |
+| Mechanism in: side, encoder, home, scan, play | PA7 PB0 PB1 PB10 PB11 |
+| Mechanism out: RUN, STOP/play, OUTEN, AUDIO | PB12 PB13 PB14 PB15 |
+| Lamps: error, selection, playing, coins, bonus | PA8 PA10 PA11 PA12 PA15 |
+| ALIVE LED, UART TX | PB2, PA9 |
+| SWD | PA13/PA14 on the 6-pin WCH-LinkE header |
+
+JTAG is disabled (SWD only) so that PA15/PB3/PB4 are free as GPIO.
+
 ## Bring-up checklist (not yet run on a chip)
 
-1. Flash, then check that ALIVE (PC15) goes high and the five grids
-   cycle at about 214 Hz (each grid on for 0.93 ms).
-2. Check that RUN and PLAY stay low through reset (board pull-downs).
-3. PA15, PB3 and PB4 are used as plain GPIO. Confirm that the V203 doesn't
-   reserve them for debug out of reset (on the STM32F103 they are JTAG).
-4. Set `IN_INVERT` in `ch32/board.h` once the input stage polarity is fixed.
-5. With the scan lever held, RUN should follow HOME.
+1. Without the looms connected, flash it and check that the ALIVE LED
+   flashes and the five grid lines (S705-10..14) cycle between -21 V and
+   +9 V, each high for about 0.93 ms.
+2. Check that RUN, STOP and OUTEN stay low through reset and while NRST
+   is held (100k base pull-downs on the board).
+3. **Grid order**: enter a selection. If the digits come out in the wrong
+   place, swap the `GRID_FOR_BITn` entries.
+4. **Keyboard**: press each key. If keys come out wrong, fix the
+   `COL_FOR_BITn` / `ROW_KBDn` entries (the S701 loom order is assumed 1:1).
+5. **Input polarity**: with the mechanism at home, HOME should read low. As
+   the carousel steps, the encoder should pulse low once per slot. Set a bit
+   in `IN_INVERT` for each input that comes out inverted.
+6. **AUDIO_LEVEL**: measure P704-9 on the old Profit Setter while a record
+   plays and while idle, then set `AUDIO_LEVEL` to the playing level.
+7. With the scan lever held, RUN should follow HOME.
 
 ## Open
 
-- Pin map is provisional until PCB layout.
-- Mechanism voltage levels: to be measured / taken from the service manual.
-- Wall boxes and coin switches: not supported (owner doesn't use them).
+- Mechanism voltage levels are taken from the traced #53560-A, not yet
+  measured.
+- Wall boxes and coin switches: not supported (the owner doesn't use them).
 - Serial record selection (asm `getchar_poll`, disabled in 2017 because of
-  line noise) is not ported. USART1 (PA9/PA10) and USB (PA11/PA12) are left free.
+  line noise) is not ported. USART1 TX (PA9) is on the programming header
+  for debug only.
