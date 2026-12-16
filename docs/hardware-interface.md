@@ -145,7 +145,37 @@ Wire colours at the board (drawing, pin 1 first):
 |------|--------------|
 | P402 (6, right edge, top) | GRN-WHT, RED-BLK, YEL-BLK, BLU-YEL, BLK, PUR-WHT |
 | P401 (12, right edge) | PINK, BLK-WHT, —, BLU, GRY-WHT, GRY-BLK, —, TAN-BLK, ORN, TAN, PUR, ORN-BLU |
-| P403 (10, bottom edge, pin 10 at left) | 1 WHT-BLU, 2 ORN-RED, 3 BRN, 4 WHT-ORN, 5 YEL-RED, 6 TAN-GRY, 7 BLK-WHT, 8 PINK, 9 PUR-WHT, 10 — |
+| P403 (10, bottom edge, pin 10 at left) | 1 —, 2 WHT-BLU, 3 ORN-RED, 4 BRN, 5 WHT-ORN, 6 YEL-RED, 7 TAN-GRN, 8 BLK-WHT, 9 PINK, 10 PUR-WHT |
+
+P403 functions (cross-checked against Mech Cable #3 #52491-A, both ends):
+
+| P403 | Colour | Goes to |
+|------|--------|---------|
+| 2 | WHT-BLU | service scan switch #52664-A pin 4 |
+| 3 | ORN-RED | home switch N.O. contact (marked RUN) |
+| 4 | BRN | A-B switch N.C. → A-B input (47 k pull-up R436, 10 k/10 nF, IC405 → IC401 pin 1) |
+| 5 | WHT-ORN | service scan switch pin 5 |
+| 6 | YEL-RED | opto interrupter #52250-A P501-3 |
+| 7 | TAN-GRN | opto P501-5 (LED / opto supply) |
+| 8 | BLK-WHT | common: switch commons, opto ground |
+| 9 | PINK | opto P501-4 (Q501 output) |
+| 10 | PUR-WHT | home switch N.C. contact (HOME) → R434 47 k pull-up, 100 k/10 nF, 74C14, 4069 → IC401 pin 3 |
+
+P402 ↔ Mech Power P302 (via Mech Cable #2): 1 GRN-WHT → P302-4 (Q406 STOP
+driver collector), 2 RED-BLK → P302-6 (index LED #6), 3 YEL-BLK → P302-7
+(music LED #7), 4 BLU-YEL → P302-1 (K401 reed relay coil via 820 R),
+5 BLK → P302-8 (common), 6 PUR-WHT → P302-5.
+
+P401-6 START MECH (GRY-BLK, Q405 collector via 2.7 k) leaves on the 15-way
+system cable at P-5, towards the regulator board's play relay. The circuit
+is kept as-is, so its far end needs no further tracing.
+
+Power-fail detector: dropped. It only let IC401 save state to battery RAM.
+Filament centre-tap bias: made on the regulator board (kept), so the new
+board only reproduces MM57163 output levels (~+9 V on, pulled to -21 V off).
+
+**Owner 2026-12-16: Mech Power board #52245-A stays.** The new board is a
+complete replacement for #53560-A, not a socket adapter.
 
 Cross-references: P402 ↔ Mech Cable #2 (S402) → Mech Power board P302;
 P403 ↔ Mech Cable #3 (home / A-B switches, opto interrupter, scan switch);
