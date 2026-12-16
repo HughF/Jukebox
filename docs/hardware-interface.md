@@ -151,3 +151,10 @@ Cross-references: P402 ↔ Mech Cable #2 (S402) → Mech Power board P302;
 P403 ↔ Mech Cable #3 (home / A-B switches, opto interrupter, scan switch);
 P401 ↔ system / main mech cable (9.6 V, logic common, data bus, start mech,
 money counter, wall box, battery).
+
+### Owner decisions (2026-12-16)
+
+- New board goes where #53560-A sits, with P401/P402/P403 in the same
+  places. The owner will extend the Profit Setter looms (S701/S703/S705) to
+  reach it as required.
+- **Free play only**: no coin input. **No wall box** support.

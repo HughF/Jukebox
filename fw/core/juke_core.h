@@ -46,9 +46,10 @@ void    hal_loop_start(void);     /* top of main: pace the loop          */
 void    hal_scan_poll(void);      /* each pass of the scan-lever loop     */
 
 void juke_init(void);
+void juke_set_free_play(bool on);  /* call before juke_init */
 void juke_step(void);             /* one pass of the asm's main loop      */
 
-/* Deliberate departures from juke.asm (see fw/README.md) */
+/* Deliberate departures from juke.asm (see fw/README.md); free play is another */
 #define JUKE_CREDITS_MAX 99u
 
 #endif

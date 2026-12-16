@@ -73,7 +73,7 @@ def run_golden(sc, ticks, mech):
     return env, cpu
 
 
-def run_c(sc, ticks, mech, lib_path):
+def run_c(sc, ticks, mech, lib_path, free_play=False):
     lib = ctypes.CDLL(lib_path)
     env = Env(sc, mech)
     IN = ctypes.CFUNCTYPE(ctypes.c_uint8)
@@ -88,6 +88,7 @@ def run_c(sc, ticks, mech, lib_path):
 
     cbs = (IN(env.inputs), OUT(lambda p, v: env.out(chr(p), v)), TICK(tick))
     lib.host_set_callbacks(*cbs)
+    lib.juke_set_free_play(1 if free_play else 0)
     lib.juke_init()
     while env.t < ticks:
         lib.juke_step()
@@ -128,6 +129,19 @@ def compare(sc, ticks, mech, lib, quiet=False, expect=None):
         mark = '>>' if i == d else '  '
         print(f'{mark} asm {fmt(g.trace[i])}\n{mark} c   {fmt(c.trace[i])}')
     return False
+
+
+def free_play_check(sc, ticks, mech, lib, expect):
+    """Free play departs from juke.asm, so there is no golden run: check the
+    C core's plays and that the credit digits (grid bit 1/2) stay blank."""
+    c = run_c(sc, ticks, mech, lib, free_play=True)
+    got = [(slot, side) for _, slot, side in c.mech.plays]
+    lit = [r for r in c.trace if r[1] == 0 and (not r[2] & 0x02 or not r[2] & 0x04) and r[3] != 0xFF]
+    ok = got == (expect or [])
+    print(f'{"OK " if ok and not lit else "BAD"} free play: plays {got}'
+          f'{"" if ok else f" != expected {expect}"}'
+          f'{f", credit digits lit at {len(lit)} ticks" if lit else ""}')
+    return ok and not lit
 
 
 def random_scenario(rng, ticks):
@@ -184,6 +198,8 @@ def main():
     for line in text.splitlines():
         if line.startswith('# plays:'):
             expect = [tuple(int(x) for x in p.split('/')) for p in line[8:].split()]
+    if '# mode: free-play' in text:
+        sys.exit(0 if free_play_check(sc, a.ticks, mech, a.lib, expect) else 1)
     sys.exit(0 if compare(sc, a.ticks, mech, a.lib, expect=expect) else 1)
 
 

@@ -1,0 +1,9 @@
+# mode: free-play
+# No coins. Select 1-2-3 (slot 33 side 1), then 2-4-0 (slot 5 side 0) typed
+# while the first record plays, then a reset mid-entry, then 1-0-0 (slot 1).
+select 600 1 2 3
+select 9600 2 4 0
+select 17000 1 5
+key 19000 60 R
+select 20000 1 0 0
+# plays: 33/1 5/0 1/1

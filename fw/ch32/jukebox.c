@@ -2,8 +2,9 @@
 #include "board.h"
 #include "juke_core.h"
 
-static const uint8_t IN_PINS[8] = {
-    PIN_COIN, PIN_SIDE, PIN_ENC, PIN_HOME,
+/* juke_core IN_* bit n is read from IN_PINS[n - 1]; bit 0 (coin) is never set. */
+static const uint8_t IN_PINS[7] = {
+    PIN_SIDE, PIN_ENC, PIN_HOME,
     PIN_SCAN, PIN_KBD1, PIN_KBD2, PIN_KBD3,
 };
 
@@ -22,8 +23,8 @@ uint8_t hal_inputs(void)
     while ((int64_t)(SysTick->CNT - grid_changed) < (int64_t)Ticks_from_Us(KBD_SETTLE_US))
         ;
     uint8_t v = 0;
-    for (unsigned i = 0; i < 8; i++)
-        if (funDigitalRead(IN_PINS[i])) v |= 1u << i;
+    for (unsigned i = 0; i < 7; i++)
+        if (funDigitalRead(IN_PINS[i])) v |= 1u << (i + 1);
     return v ^ IN_INVERT;
 }
 
@@ -74,7 +75,7 @@ static void board_init(void)
         funPinMode((PB0 + SEG_SHIFT + b), GPIO_CFGLR_OUT_10Mhz_PP);
 
     /* Inputs pulled up, like the 2017 board's resistor pull-ups. */
-    for (unsigned i = 0; i < 8; i++) {
+    for (unsigned i = 0; i < 7; i++) {
         funPinMode(IN_PINS[i], GPIO_CFGLR_IN_PUPD);
         funDigitalWrite(IN_PINS[i], FUN_HIGH);
     }
@@ -85,6 +86,7 @@ int main(void)
 {
     SystemInit();
     board_init();
+    juke_set_free_play(FREE_PLAY);
     juke_init();
     for (;;)
         juke_step();

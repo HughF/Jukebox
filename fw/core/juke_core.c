@@ -13,6 +13,12 @@ static uint8_t dig1, dig2, dig3, mmode, queue, cpos, side, count;
 static uint8_t playdly, coincnt, npdig1, npdig2, npdig3, playing;
 static uint8_t qfront, qback, cpos_p, side_p, wait, wait_l;
 static uint8_t portd;
+static bool    free_play;
+
+void juke_set_free_play(bool on) { free_play = on; }
+
+/* Idle = nobody typing a selection: when the now-playing number may show. */
+static bool idle(void);
 
 /* Queue lives at PIC RAM 0xA0-0xFF; indices keep the asm's pointers. */
 static uint8_t qmem[0x60];
@@ -36,6 +42,11 @@ static void clear_sel(void) { disp[2] = 0xff; disp[3] = 0xff; disp[4] = 0xff; }
 
 static void dispcreds(void)
 {
+    if (free_play) {                    /* no credits to show */
+        disp[0] = 0xff;
+        disp[1] = 0xff;
+        return;
+    }
     uint8_t m = 0, n = credits;
     bool c;
     do {                        /* dcloop */
@@ -149,6 +160,7 @@ void juke_step(void)
     getkey();
 
     if (umode == 0 && credits != 0) umode = 1;          /* umoden0 */
+    if (free_play && umode == 0 && !(key & 0x80)) umode = 1;  /* first key starts entry */
 
     if (credits == 0) portd_clr(OUT_LAMP7);
     if (coincnt != 0) coincnt--;
@@ -230,7 +242,7 @@ void juke_step(void)
         q_add();
         if (queue == 0) q_get();
         queue++;
-        credits--;
+        if (!free_play) credits--;
         dispcreds();
         portd_set(OUT_LAMP5);
         umode = 0;
@@ -276,7 +288,8 @@ void juke_step(void)
             if (playing & 1) {
                 playing = 0;
                 portd_set(OUT_LAMP6);
-                clear_sel();
+                if (!free_play || umode == 0)           /* don't wipe digits being typed */
+                    clear_sel();
             }                                           /* notplay */
             count++;
             bool here = count == cpos_p;
@@ -291,7 +304,7 @@ void juke_step(void)
 
     if (mmode == 4) {                                   /* mmoden4 */
         calcnp();
-        if (credits == 0) {
+        if (idle()) {
             portd_clr(OUT_LAMP6);
             dispnp();
         }                                               /* norp */
@@ -310,4 +323,11 @@ void juke_step(void)
     }
 
     if (mmode == 6 && (in & IN_ENC)) mmode = 3;         /* mmoden6 */
+}
+
+/* Coin mode: the asm's own test (credits == 0 implies nobody is mid-entry).
+ * Free play: credits stay 0, so ask the entry state directly. */
+static bool idle(void)
+{
+    return free_play ? umode == 0 : credits == 0;
 }

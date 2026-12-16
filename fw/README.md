@@ -37,6 +37,16 @@ Behaviour of the original that the scenarios have to respect:
 
 ## Deliberate departures from juke.asm
 
+- **Free play** (`juke_set_free_play`, `FREE_PLAY` in `ch32/board.h`; the
+  owner's unit is free play only and the board has no coin input).
+  Selections need no credit, and the credit digits stay blank. Entry starts
+  on the first key press, so the record display shows now-playing whenever
+  nobody is typing; the asm would sit at the "-" prompt for ever with
+  credits fixed. A record finishing mid-entry doesn't wipe the digits being
+  typed. Coin mode is unchanged and still golden-compared;
+  `tests/corpus/free_play.scn` checks free play against expected plays (no
+  asm reference exists for it).
+
 - **Credits stop at 99.** In the asm, 100 or more credits shows junk in the
   tens digit, and 160 or more indexes past the segment table into erased
   flash, which effectively restarts the PIC.
@@ -62,5 +72,6 @@ constant unchanged: key hold-off, coin lockout, play pulse, confirm window.
 
 - Pin map is provisional until PCB layout.
 - Mechanism voltage levels: to be measured / taken from the service manual.
+- Wall boxes and coin switches: not supported (owner doesn't use them).
 - Serial record selection (asm `getchar_poll`, disabled in 2017 because of
   line noise) is not ported. USART1 (PA9/PA10) and USB (PA11/PA12) are left free.

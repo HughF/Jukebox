@@ -3,15 +3,14 @@
  *
  * PROVISIONAL: the PCB layout settles the final map. GRID sits on PA1-PA5
  * and segments on PB8-PB15 so the PIC's PORTA/PORTB images are single
- * register writes; COIN stays on bit 0 of port A as on the PIC.
+ * register writes; PA0 is spare (it was COIN on the PIC).
  */
 #ifndef BOARD_H
 #define BOARD_H
 
 #include "ch32fun.h"
 
-/* Inputs */
-#define PIN_COIN  PA0
+/* Inputs (no coin input: the owner's unit is free play only) */
 #define PIN_SIDE  PA6
 #define PIN_ENC   PA7
 #define PIN_HOME  PB0
@@ -40,6 +39,9 @@
  * relative to the 2017 board, once the mechanism levels are measured.
  */
 #define IN_INVERT   0x00u
+
+/* Free play: selections need no credit; credit digits stay blank. */
+#define FREE_PLAY   1
 
 /* PIC main loop measured in tools/golden: 929-936 cycles at 1 MHz. */
 #define LOOP_US     933u
