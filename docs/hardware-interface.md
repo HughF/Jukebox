@@ -84,3 +84,46 @@ The keyboard switches sit on the display grid lines (columns) and are read
 back on three rows. This matches `juke.asm` getkey (4 columns x 3 rows).
 The credit unit's K1-K4 lines also carry the coin switches via diodes
 CR735-741.
+
+## Scope v2 (owner, 2026-12-16): one new board replaces three
+
+The owner's unit is a Max II on **free play**. Plan:
+
+- **New board replaces the Mechanism Controller Logic Board #53560-A**:
+  same location, outline and P401/P402/P403 connectors, so the mechanism
+  wiring and the Mech Power board are untouched.
+- **Profit Setter #53355-A removed** (unreliable). Its jobs move onto the
+  new board: keyboard (S701 loom), VFD record and credit displays plus
+  their LEDs (S705 loom), lamps (S703). Credits are only needed if free
+  play is turned off.
+- **Hit Tracker #53365-A removed.** Popularity meter (MM5799 + 2x 74C930
+  RAM + MM5785 + 5-digit VFD), listen-only on the clock/data/wall-box bus;
+  nothing else depends on it.
+- **Battery board #52255-A** only kept the old MPUs' RAM alive; the CH32
+  keeps settings in flash, so it can go.
+
+### What the new board must recreate from #53560-A
+
+| Function | Original | Notes |
+|----------|----------|-------|
+| Mechanism MCU | IC401 MM5799NAX (PMOS COPS, +9 V) | CH32V203 |
+| HOME input | home microswitch (Mech Cable #3) → IC404 → pin 3 | switch to ground; debounce |
+| A-B input | A-B microswitch → IC405 → pin 1 | |
+| ENCODER | opto interrupter #52250-A (Q501 output) → 556 one-shot IC402 → pin 4 | one-shot can move into firmware |
+| SCAN | service scan switch #52664-A → IC404 → pin 26 | |
+| RUN | pin 20 → IC408 → Q405 → Mech Power board | |
+| STOP | pin 19 → IC407 gating → Q406 → P402 | |
+| Power fail, clear, test/load memory, 160 strap, music/index LEDs, reed relay K401, money counter, wall box | rest of #53560-A | each to be traced: keep, simplify or drop |
+
+Mech Power board #52245-A (dual-coil latch relay K301, reverse relay K302,
+Darlington stage, delay module) plus cam switches #1/#2/#2A sequence the
+magazine and gripper motors. The logic board only starts the carousel and
+triggers the play cycle, so the power board stays as-is.
+
+### Still to trace before schematic capture
+
+1. Every pin of P401 (12), P402 (6), P403 (10) on #53560-A: name, level,
+   and which circuit drives or reads it.
+2. The drive circuits into P302 on the Mech Power board (Q305/Q306 bases via
+   1.5 k: what voltage and current the new board must source).
+3. Where the T2 filament centre tap is referenced (VFD cut-off bias).
