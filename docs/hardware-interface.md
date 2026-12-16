@@ -255,3 +255,46 @@ high in step with the grid scan (the board HAL mirrors the active grid
 bit), and rows are read high through pull-downs. The HAL inverts both, so
 juke_core still sees the PIC's levels (column low = active, row low =
 pressed). The keyboard never sees VFD voltages.
+
+## #53560-A glue netlist, as kept on the new board (traced 2026-12-16)
+
+Rails: P401-1 +9.6 V → D412 → **+9 V** logic (C434 100 uF); +9.6 V → D403 →
+**+9 V MAINS** (encoder stage, 556, LEDs). The CMOS logic runs on +9 V.
+
+Inputs (each pull-up is to +9 V):
+
+| Signal | Connector | Conditioning | To |
+|--------|-----------|--------------|----|
+| HOME | P403-10 PUR-WHT (home sw N.C.) | R434 47 k up, R435 100 k + C424 10 nF, IC406 74C14 (5→6) | IC404 4069 (3→4) = IC401 pin 3 level; IC406-6 also → IC407-8 |
+| A-B | P403-4 BRN | R436 47 k up, R427 10 k + C421 10 nF, IC405 4050 (5→4) | IC401 pin 1 level |
+| SCAN | P403-2 WHT-BLU (service sw) | R432 47 k up, R433 10 k + C422 10 nF, IC406 (3→4) | IC407 (1,2→3) with SCAN ENABLE, IC404 (9→8) = IC401 pin 26 level |
+| SCAN ENABLE | P401-5 GRY-WHT | R442 1 k up, R443 10 k + C429 | IC407-1. Profit Setter removed: stays high |
+| PLAY | P403-5 WHT-ORN (service sw) | R428 47 k up, R429 10 k + C423 10 nF; SW-1 (+R430 47 k) can ground it; IC406 (9→8) | IC401 pin 2 level; IC404 (5→6) = ¬PLAY → IC407-6 |
+| ENCODER | opto via P403-6/7/9 | Q401 + R401/R402/R403/R411/R412, C401/C402, D401/D404, 556 IC402 one-shot (R404/R410 trim/C404) | IC401 pin 4 level; timer LED #5 |
+
+Outputs:
+
+| Signal | Gating | Driver | Connector |
+|--------|--------|--------|-----------|
+| RUN (IC401 pin 20) | IC408 (8,9→10) = ¬RUN; IC408 (5,6→4) = NAND(¬RUN, HOME level) | R448 10 k + C433 → Q405 MPS-A06, collector R441 2.7 k | P401-6 START MECH |
+| STOP (IC401 pin 19) | IC407: (STOP · ¬PLAY) · IC406-6 (HOME) · POWER FAIL | C432, R447 10 k → Q406 MPS-A06, collector R452 2.7 k | P402-1 → Mech Power P302-4 |
+
+New board: **IC407-13 (was POWER FAIL) is driven by a CH32 "outputs
+enable" GPIO, pulled low**, so STOP can't fire while the CH32 boots or is
+held in reset.
+
+P402 passive loads: K401 reed relay coil R452 820 R 1/2 W + D413 + C435
+from P402-4; music LED #7 R450 1.5 k from P402-3; index LED #6 R451 1.5 k
+from P402-2; common P402-5. (K401's contacts are not on this sheet: find
+them before layout.)
+
+Dropped with IC401: IC401's reset/watchdog (FUNCTION IN pin 8, CLEAR pin 11,
+IC408 1-3/11-13, Q402/Q404, C415/C416, clear switch), test / load memory /
+160-strap matrix, oscillator, IC403 bus, power-fail detector, money counter,
+wall box, battery.
+
+**For the owner to buzz out on the old #53560-A (continuity meter):**
+
+1. P402-6 (PUR-WHT) ↔ P401-7? (it looks like a straight pass-through)
+2. P403-4 (A-B, BRN) ↔ P401-3? (the A-B node also runs towards P401)
+3. K401 reed relay contacts: which pads they connect to.
