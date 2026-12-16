@@ -1,6 +1,6 @@
 # Jukebox controller firmware (CH32V203)
 
-Replacement for the 2017 PIC16F877 board in the Rock-Ola Max II (model 481). `juke.asm`
+Replacement for the 2017 PIC16F877 board (someone else's build; only its code survives) in the Rock-Ola Max II (model 481). `juke.asm`
 at the repo root is the reference: the new firmware reproduces it exactly.
 
 | Path | What |

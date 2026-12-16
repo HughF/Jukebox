@@ -5,6 +5,11 @@ Source: `docs/service-manual/schematic/Rock-Ola_481_Wiring-Diagramm-2.pdf`
 
 ## What the 2017 PIC board replaced
 
+The 2017 PIC board was someone else's build. Only its code (`juke.asm`) and
+notes (`PicHardware.md`, `MechanismControl.md`) survive; there is no board,
+photo or schematic of it. The interface below is designed from the Rock-Ola
+schematic, not copied from the 2017 hardware.
+
 The **Profit Setter / Credit Unit, PCB #53355-A** (credit-controller MPU
 IC703, credit ROM IC702, display controller IC701, lamp shift register
 IC705, keyboard lines K1-K4). The new board takes its place.
@@ -71,7 +76,7 @@ Proposed drive: high-side source drivers (UDN2981/TD62783 class, 8 ch)
 switching +9.6 V, with pull-downs to -21 V on all 12 lines (7 segments +
 5 grids). Logic inputs come straight from the CH32. To check: where the T2
 centre tap is tied (the regulator board side of the sheet), and what the
-2017 board's pull-ups went to.
+2017 board's pull-ups went to (unknowable: board not available).
 
 ## Keyboard
 
