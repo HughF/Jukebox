@@ -298,3 +298,42 @@ wall box, battery.
 1. P402-6 (PUR-WHT) ↔ P401-7? (it looks like a straight pass-through)
 2. P403-4 (A-B, BRN) ↔ P401-3? (the A-B node also runs towards P401)
 3. K401 reed relay contacts: which pads they connect to.
+
+## Display loom S705 (selection & display cable #53767-A, traced 2026-12-16)
+
+The new board's display header must match the Profit Setter's P705 (14-way
+0.156" post) pin for pin, so the existing loom plugs straight in.
+
+| S705 | Colour | Function | Record display #52030-A (Duo-Tyne → DD901 pin) | Credit display #52035-A |
+|------|--------|----------|-----------------------------------------------|-------------------------|
+| 1 | YEL-RED | filament | DT15 → 17 | DT15 |
+| 2 | YEL | seg F | DT4 → 4 | yes |
+| 3 | WHT-RED-BLU | seg G | DT6 → 5 | yes |
+| 4 | WHT-BLK-BLU | seg C | DT9 → 9 | yes |
+| 5 | WHT-BLK-ORN | seg A | DT14 → 16 | yes |
+| 6 | WHT-BLK-GRN | seg B | DT12 → 14 | yes |
+| 7 | WHT-RED-GRN | filament | DT5 → 1 | yes |
+| 8 | WHT-BLK-YEL | seg D | DT8 → 8 | yes |
+| 9 | WHT-RED-ORN | seg E | DT7 → 7 | yes |
+| 10 | TAN-RED | credit grid (#4 or #5) | — | yes |
+| 11 | GRN-ORN | credit grid (#4 or #5) | — | yes |
+| 12 | ORN-RED | GRID #2 | DT11 → 12 | — |
+| 13 | ORN-WHT | GRID #3 | DT10 → 10 | — |
+| 14 | ORN-BLK | GRID #1 | DT13 → 15 | — |
+
+7 segments bussed to both displays + 5 grids + 2 filament = 14. The
+filament (2.4 V AC) passes through from the system connector (Profit
+Setter P704), so the new board carries it from its P704-equivalent to S705
+pins 1 and 7.
+
+Record display Duo-Tyne 1-3 carry the "Your Selection" (LED #12) and
+"Record Playing" (LED #13) LEDs and their common (330 R + diode each, on
+the display board). They arrive via the lamp loom S703 (PINK / PUR-GRN /
+BRN-BLU), as do the credit display's "Add More Coins" (#11) and
+"Reset & Reselect" (#10) LEDs.
+
+Digit order: the record display's left/middle/right digit and the credit
+display's tens/units are not certain from the drawing. `board.h` will map
+juke_core's five digit positions to the five grid lines through a table, so
+any mismatch is a one-line firmware fix. (The credit digits are blank in
+free play anyway.)
