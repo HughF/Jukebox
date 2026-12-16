@@ -18,7 +18,7 @@ SLOTS = 80
 
 
 class Mechanism:
-    """Rock-Ola 477 carousel as juke.asm assumes it behaves.
+    """Rock-Ola Max II (481) carousel as juke.asm assumes it behaves.
 
     A RUN pulse at home starts rotation; the carousel then turns on its own
     and stops when it reaches home again unless RUN is high. Each slot gives

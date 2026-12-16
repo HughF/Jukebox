@@ -1,5 +1,5 @@
 /*
- * juke_core.h — Rock-Ola 477 controller logic, transliterated from juke.asm.
+ * juke_core.h — Rock-Ola Max II (481) controller logic, transliterated from juke.asm.
  *
  * Every signal is at the level the PIC16F877 pin saw or drove, so a board
  * that reproduces the 2017 board's interface stages needs no polarity
