@@ -127,3 +127,27 @@ triggers the play cycle, so the power board stays as-is.
 2. The drive circuits into P302 on the Mech Power board (Q305/Q306 bases via
    1.5 k: what voltage and current the new board must source).
 3. Where the T2 filament centre tap is referenced (VFD cut-off bias).
+
+### #53560-A outline (from parts catalogue p.30 drawing; ESTIMATE, confirm with a ruler)
+
+Scaled off IC401's 0.1" DIP pitch (~188 px/in at 150 dpi render); the
+0.156" header pitch cross-checks, so the drawing looks close to 1:1.
+
+- Board ~5.0" x 5.9" (~127 x 150 mm), connectors on the right and bottom edges.
+- 4 mounting holes near the corners, centres ~4.3" x 5.4" apart (~109 x 137 mm).
+- Headers: right-angle 0.156" posts (Molex 49288 contacts in the cable callouts).
+- Left edge: SW-1 (slide), SW-2, SW-3 (key switches: test / load memory /
+  clear), LEDs #4 9.6 V, #5 timer, #6 index, #7 music.
+
+Wire colours at the board (drawing, pin 1 first):
+
+| Conn | Pins (1 → n) |
+|------|--------------|
+| P402 (6, right edge, top) | GRN-WHT, RED-BLK, YEL-BLK, BLU-YEL, BLK, PUR-WHT |
+| P401 (12, right edge) | PINK, BLK-WHT, —, BLU, GRY-WHT, GRY-BLK, —, TAN-BLK, ORN, TAN, PUR, ORN-BLU |
+| P403 (10, bottom edge, pin 10 at left) | 1 WHT-BLU, 2 ORN-RED, 3 BRN, 4 WHT-ORN, 5 YEL-RED, 6 TAN-GRY, 7 BLK-WHT, 8 PINK, 9 PUR-WHT, 10 — |
+
+Cross-references: P402 ↔ Mech Cable #2 (S402) → Mech Power board P302;
+P403 ↔ Mech Cable #3 (home / A-B switches, opto interrupter, scan switch);
+P401 ↔ system / main mech cable (9.6 V, logic common, data bus, start mech,
+money counter, wall box, battery).
