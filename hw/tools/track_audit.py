@@ -3,7 +3,7 @@
 
   track_audit.py board.kicad_pcb
 
-Per net (plane nets GND/+3V3 excluded from the detour check):
+Per net (plane nets GND/+9V excluded from the detour check):
   detour     routed copper length / minimum spanning tree of the net's pads > 1.6
   acute      a turn sharper than 90 degrees (interior angle < 90) at a plain vertex
   zigzag     a segment shorter than 0.25 mm between two turns
@@ -55,7 +55,7 @@ def main():
         L = sum(tomm(s.GetLength()) for s in ss)
         pp = [(tomm(p.GetPosition().x), tomm(p.GetPosition().y)) for p in pnet[net]]
         m = mst(pp)
-        if short not in ('GND', '+3V3') and m > 0 and L / m > 1.6:
+        if short not in ('GND', '+9V') and m > 0 and L / m > 1.6:
             issues.append(('detour', short, '%.1f mm routed for %.1f mm direct (x%.1f), %d vias' % (L, m, L / m, len(vnet[net]))))
         ends = defaultdict(list)
         for s in ss:
@@ -93,7 +93,7 @@ def main():
                 if n0 == 2 and n1 == 2:
                     issues.append(('zigzag', short, '%.2f mm segment at (%.2f, %.2f) %s' % (
                         tomm(s.GetLength()), tomm(s.GetStart().x), tomm(s.GetStart().y), s.GetLayerName())))
-        if len(pnet[net]) == 2 and len(vnet[net]) >= 2 and short not in ('GND', '+3V3'):
+        if len(pnet[net]) == 2 and len(vnet[net]) >= 2 and short not in ('GND', '+9V'):
             issues.append(('vias', short, '%d vias on a 2-pad net' % len(vnet[net])))
     # tracks / vias under an IC body (between its pad rows): the body box from F.Fab
     for f in b.GetFootprints():
