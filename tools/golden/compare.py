@@ -133,15 +133,19 @@ def compare(sc, ticks, mech, lib, quiet=False, expect=None):
 
 def free_play_check(sc, ticks, mech, lib, expect):
     """Free play departs from juke.asm, so there is no golden run: check the
-    C core's plays and that the credit digits (grid bit 1/2) stay blank."""
+    C core's plays, that the credit digits (grid bit 1/2) stay blank and that
+    ADD MORE COINS (RD7, lit low) never lights."""
     c = run_c(sc, ticks, mech, lib, free_play=True)
     got = [(slot, side) for _, slot, side in c.mech.plays]
     lit = [r for r in c.trace if r[1] == 0 and (not r[2] & 0x02 or not r[2] & 0x04) and r[3] != 0xFF]
+    coins = [r for r in c.trace if not r[5] & 0x80]
     ok = got == (expect or [])
-    print(f'{"OK " if ok and not lit else "BAD"} free play: plays {got}'
+    good = ok and not lit and not coins
+    print(f'{"OK " if good else "BAD"} free play: plays {got}'
           f'{"" if ok else f" != expected {expect}"}'
-          f'{f", credit digits lit at {len(lit)} ticks" if lit else ""}')
-    return ok and not lit
+          f'{f", credit digits lit at {len(lit)} ticks" if lit else ""}'
+          f'{f", ADD MORE COINS lit at {len(coins)} ticks" if coins else ""}')
+    return good
 
 
 def random_scenario(rng, ticks):

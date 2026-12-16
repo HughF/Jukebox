@@ -24,10 +24,11 @@
 /* hal_set_portd() bits — PORTD latch image (outputs only) */
 #define OUT_RUN    (1u << 0)  /* RD0: high = run carousel               */
 #define OUT_PLAY   (1u << 1)  /* RD1: high = play pulse ("STOP" in asm) */
-#define OUT_LAMP4  (1u << 4)  /* RD4: low = "press reset" lamp          */
-#define OUT_LAMP5  (1u << 5)  /* RD5: low during digit entry            */
-#define OUT_LAMP6  (1u << 6)  /* RD6: low = showing now-playing         */
-#define OUT_LAMP7  (1u << 7)  /* RD7: high = credit available           */
+/* Lamps are lit when low. Profit Setter lamp names (P703) in brackets. */
+#define OUT_LAMP4  (1u << 4)  /* RD4: "press reset"     (ERROR, P703-1)          */
+#define OUT_LAMP5  (1u << 5)  /* RD5: digit entry       (YOUR SELECTION, P703-4) */
+#define OUT_LAMP6  (1u << 6)  /* RD6: now-playing shown (RECORD PLAYING, P703-5) */
+#define OUT_LAMP7  (1u << 7)  /* RD7: no credit         (ADD MORE COINS, P703-6) */
 #define OUT_PORTD_MASK 0xF3u
 
 /*

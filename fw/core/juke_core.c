@@ -162,7 +162,7 @@ void juke_step(void)
     if (umode == 0 && credits != 0) umode = 1;          /* umoden0 */
     if (free_play && umode == 0 && !(key & 0x80)) umode = 1;  /* first key starts entry */
 
-    if (credits == 0) portd_clr(OUT_LAMP7);
+    if (credits == 0 && !free_play) portd_clr(OUT_LAMP7);  /* no ADD COINS in free play */
     if (coincnt != 0) coincnt--;
     if (hal_inputs() & IN_COIN) {
         if (coincnt == 0 && credits < JUKE_CREDITS_MAX) credits++;

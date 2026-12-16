@@ -337,3 +337,62 @@ display's tens/units are not certain from the drawing. `board.h` will map
 juke_core's five digit positions to the five grid lines through a table, so
 any mismatch is a one-line firmware fix. (The credit digits are blank in
 free play anyway.)
+
+**S705 pins 2 / 7 conflict.** The Profit Setter sheet (P705 box, read
+1, 2, 7, 3, 9, 8, 4, 12, 10, 13, 11, 6, 14, 5 from the top) puts the two
+2.4 V AC filament rails on pins **1 and 2**, and IC701-18 via R708 1 k on
+pin 7. The loom drawing above puts the filament on **1 and 7** (DD901 pins
+17 and 1, a VFD's end pins) and seg F on 2. The new board brings S705 pins 2
+and 7 through solder jumpers so either reading can be selected. Default:
+the loom drawing (2 = seg F, 7 = filament). **Owner check:** with the loom
+unplugged from the old Profit Setter, measure ohms across S705 1-2 and
+1-7 at the display end: the filament pair reads a few ohms.
+
+## Lamp loom S703 (Profit Setter P703, traced 2026-12-16)
+
+On the Profit Setter, P703 is driven by shift register IC705 (CMOS, +9 V),
+each line through 100 R. The LEDs (330 R + diode each) sit on the display
+boards.
+
+| P703 | Profit Setter source | Lamp | juke.asm bit (lit = low) |
+|------|----------------------|------|--------------------------|
+| 1 | IC705-13 via R746 100 R | "ERROR" = Reset & Reselect LED #10 | RD4 (press reset) |
+| 4 | IC705-12 via R745 100 R | YOUR SELECTION LED #12 | RD5 (digit entry) |
+| 5 | IC705-11 via R744 100 R | RECORD PLAYING LED #13 | RD6 (now playing) |
+| 6 | IC705-2 via R743 100 R | ADD MORE COINS LED #11 | RD7 (no credit) |
+| 7 | IC705-3 via R742 100 R | BONUS LIGHTS ENABLE | not in juke.asm: spare output, default off |
+| 2, 3, 8 | not connected on the Profit Setter | | |
+
+Polarity: on the Profit Setter a lamp line is lit when high (sourcing from
++9 V). juke.asm drives its lamp bits lit when low. The new board's lamp
+driver is a 9 V source driver, and `board.h` inverts.
+
+**Free play:** juke.asm would hold ADD MORE COINS lit forever (credits are
+always 0). juke_core now suppresses it in free play, and
+`tools/golden/compare.py` checks that it never lights (mutation-tested).
+
+## System connector P704 (Profit Setter, traced 2026-12-16)
+
+12-way, from the regulator board via the system cable.
+
+| P704 | Signal | New board |
+|------|--------|-----------|
+| 1 | LOGIC GROUND | GND |
+| 3 | +9.6 V DC | not used (logic +9.6 V comes in on P401-1) |
+| 4 | −21 V DC | VFD off-bias rail |
+| 5 | DATA LINE | not connected (Hit Tracker removed) |
+| 6 | DATA OUT | not connected |
+| 7 | DATA CLOCK | not connected |
+| 9 | AUDIO CONTROL | 9 V CMOS output through 1 k, CH32 controlled |
+| 10 | SCAN ENABLE | not connected; tied high on board (P401-5 node) |
+| 11, 12 | 2.4 V AC (filament) | to S705 filament pins |
+| 2, 8 | not connected | |
+
+**AUDIO CONTROL** leaves the Profit Setter through IC704 (inverting tri-state
+buffer from MM57163 IC701-12) and R735 1 k. On the regulator sheet it runs
+as BRN-WHT past play-relay contact K1-2 to the amplifier cable, towards the
+muting & squelch board #52345-A. Its idle and playing levels can't be read
+off the scan, so the new board drives it from a CH32 GPIO through a 9 V
+level shifter and 1 k, with the level set by `board.h`. **Owner check:** with
+the old Profit Setter in, measure P704-9 to ground while a record plays and
+while idle.
