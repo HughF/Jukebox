@@ -25,7 +25,8 @@ check: | $(B)
 layout: check
 	python3 build_pcb.py
 	./krt_route.sh jukebox.kicad_pcb $(B)/krt_routed.kicad_pcb
-	python3 finish_pcb.py $(B)/krt_routed.kicad_pcb jukebox.kicad_pcb
+	PYTHONPATH=. python3 tools/rotate_board.py $(B)/krt_routed.kicad_pcb $(B)/rotated.kicad_pcb
+	python3 finish_pcb.py $(B)/rotated.kicad_pcb jukebox.kicad_pcb
 	$(MAKE) drc
 drc: | $(B)
 	$(KICAD_CLI) pcb drc --refill-zones --schematic-parity --severity-all --units mm -o $(B)/drc.rpt jukebox.kicad_pcb

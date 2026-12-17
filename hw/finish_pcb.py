@@ -12,20 +12,24 @@
   - bottom-side refs are hidden
   - loom names (P401, S705, ...) beside each connector, placed by the
     same rules as the refs
+  - loom names with no spot beside their connector, and the board label,
+    go to the free spot nearest a preferred point (grid search)
   - board label
   - zones filled before saving, and the unrouted count printed
 """
 import sys
 import pcbnew
-from placement import X0, Y0, W, H
 
 mm, tomm = pcbnew.FromMM, pcbnew.ToMM
 LOOMS = {'J2': 'P401', 'J3': 'P402', 'J4': 'P403', 'J5': 'S705 DISPLAY',
          'J6': 'S703 LAMPS', 'J7': 'S701 KEYBOARD', 'J8': 'P704 SYSTEM',
          'J1': 'SWD'}
-# loom names with no free spot round their connector: fixed places (board-relative mm)
-LOOM_AT = {'J7': ((9.0, 8.6, 'S701'), (9.0, 10.2, 'KEYBOARD'))}   # left of J7, under H1
-LABEL = (('JUKEBOX CH32 rev A', 37.0, 67.0), ('Rock-Ola 481: replaces #53560-A', 37.0, 70.0))
+# Board label: true orientation is wide (P403 left edge, P401/P402 bottom edge,
+# as the catalogue drawing reads with "LOGIC BOARD 53560-A" upright); the label
+# goes to the free spot nearest LABEL_NEAR (board-relative mm).
+LABEL = ('JUKEBOX CH32 rev A', 'Rock-Ola 481: replaces #53560-A')
+LABEL_NEAR = (60.0, 105.0)
+LOOM_REACH = 20.0          # a loom name searched for further than this is dropped
 
 
 def box(t):
@@ -56,7 +60,10 @@ def text(board, s, x, y, size=0.8, layer=pcbnew.F_SilkS):
 
 
 def main():
+    global X0, Y0, W, H
     b = pcbnew.LoadBoard(sys.argv[1])
+    eb = b.GetBoardEdgesBoundingBox()
+    X0, Y0, W, H = tomm(eb.GetLeft()), tomm(eb.GetTop()), tomm(eb.GetWidth()), tomm(eb.GetHeight())
     fps = list(b.GetFootprints())
     pads = []
     for f in fps:
@@ -91,29 +98,51 @@ def main():
                 taken += [(bb[0], bb[1], bb[2], bb[1] + w), (bb[0], bb[3] - w, bb[2], bb[3]),
                           (bb[0], bb[1], bb[0] + w, bb[3]), (bb[2] - w, bb[1], bb[2], bb[3])]
 
-    for s, x, y in LABEL:
-        lbl = text(b, s, X0 + x, Y0 + y, size=1.5)
+    def inside(r):
+        return X0 + 0.3 <= r[0] and Y0 + 0.3 <= r[1] and r[2] <= X0 + W - 0.3 and r[3] <= Y0 + H - 0.3
+
+    def search(texts, pref, reach=1e9):
+        """move a stack of texts (offsets kept) to the free grid spot nearest pref"""
+        p0 = texts[0].GetPosition()
+        offs = [(tomm(t.GetPosition().x - p0.x), tomm(t.GetPosition().y - p0.y)) for t in texts]
+        spots = []
+        for i in range(int(W / 0.5)):
+            for j in range(int(H / 0.5)):
+                x, y = X0 + i * 0.5, Y0 + j * 0.5
+                d = ((x - pref[0]) ** 2 + (y - pref[1]) ** 2) ** 0.5
+                if d <= reach:
+                    spots.append((d, x, y))
+        for d, x, y in sorted(spots):
+            boxes = []
+            for t, (ox, oy) in zip(texts, offs):
+                t.SetPosition(pcbnew.VECTOR2I(mm(x + ox), mm(y + oy)))
+                boxes.append(box(t))
+            if all(inside(r) for r in boxes) and not any(
+                    hit(r, q, 0.2) for r in boxes for q in pads + vias + taken) and not any(
+                    hit(r, q, 0.0) for r in boxes for q in court.values()):
+                taken.extend(boxes)
+                return True
+        return False
+
+    lines = []
+    for k, s in enumerate(LABEL):
+        lbl = text(b, s, 0, 2.2 * k, size=1.5)
         lbl.SetTextThickness(mm(0.22))
-        if any(hit(box(lbl), q, 0.15) for q in pads + vias):
-            print('board label "%s" overlaps a pad or via: move it' % s)
-        taken.append(box(lbl))
-    for r, lines in LOOM_AT.items():
-        for x, y, w in lines:
-            t = text(b, w, X0 + x, Y0 + y, size=0.9)
-            t.SetTextThickness(mm(0.14))
-            if any(hit(box(t), q, 0.15) for q in pads + vias):
-                print('loom label %s overlaps a pad or via: move it' % w)
-            taken.append(box(t))
+        lines.append(lbl)
+    if not search(lines, (X0 + LABEL_NEAR[0], Y0 + LABEL_NEAR[1])):
+        print('board label: no free spot')
 
     hidden = []
     items = []
     for f in fps:
         r = f.GetReference()
-        if r in LOOMS and r not in LOOM_AT:
+        if r in LOOMS:
             t = text(b, LOOMS[r], 0, 0, size=1.2)
             t.SetTextThickness(mm(0.18))
             items.append((r, t, True))
-    items += [(f.GetReference(), f.Reference(), False) for f in fps]
+    # refs the owner needs on the board (jumpers to set, test points) go first
+    key = lambda f: not f.GetReference().startswith(('JP', 'TP'))
+    items += [(f.GetReference(), f.Reference(), False) for f in sorted(fps, key=key)]
     flipped = {f.GetReference() for f in fps if f.IsFlipped()}
     for name, ref, loom in items:
         if name in flipped or name.startswith('FID'):
@@ -124,7 +153,8 @@ def main():
         cx, cy = (own[0] + own[2]) / 2, (own[1] + own[3]) / 2
         hw, hh = (own[2] - own[0]) / 2, (own[3] - own[1]) / 2
         cands = []
-        for d in ((0.0, 0.3, 0.6, 1.0, 1.6, 2.4) if loom else (0.0, 0.3, 0.6, 1.0)):
+        wide = loom or name.startswith(('JP', 'TP'))
+        for d in ((0.0, 0.3, 0.6, 1.0, 1.6, 2.4) if wide else (0.0, 0.3, 0.6, 1.0)):
             cands += [(cx, own[1] - 0.5 - d), (cx, own[3] + 0.5 + d), (own[0] - 0.4 - d - 0.6, cy),
                       (own[2] + 0.4 + d + 0.6, cy), (own[0] - 0.8 - d, own[1] - 0.5 - d),
                       (own[2] + 0.8 + d, own[1] - 0.5 - d), (own[0] - 0.8 - d, own[3] + 0.5 + d),
@@ -146,8 +176,10 @@ def main():
             break
         if ok:
             taken.append(box(ref))
+        elif loom and search([ref], (cx, cy), LOOM_REACH):
+            pass
         elif loom:
-            b.Remove(ref)
+            ref.SetVisible(False)
             hidden.append(LOOMS[name])
         else:
             ref.SetVisible(False)

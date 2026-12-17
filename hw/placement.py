@@ -3,7 +3,11 @@
 Board = #53560-A outline ESTIMATE, 127 x 150 mm (docs/hardware-interface.md,
 scaled off the parts-catalogue drawing p.30; the owner will confirm it).
 Coordinates below are from the board's top-left corner, as the catalogue
-drawing is viewed (component side).
+drawing is printed on the page (component side). That is the board turned
+90 degrees anticlockwise: tools/rotate_board.py turns the routed board
+clockwise into its true, wide orientation (150 x 127 mm) before the silk
+is laid out, so the edges named here become: right -> bottom,
+bottom -> left, left -> top, top -> right.
 
   right edge   P402 (J3, pin 1 at y 33.7) and P401 (J2, pin 1 at y 72.2),
                right-angle KK-396, mating face at the edge, as #53560-A

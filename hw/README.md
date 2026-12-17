@@ -9,13 +9,16 @@ pin map is [../fw/ch32/board.h](../fw/ch32/board.h).
 
 ![top](doc/top.png) ![bottom](doc/bottom.png)
 
-- 127 x 150 mm, 4 layers: F.Cu / B.Cu signals, In1.Cu GND plane, In2.Cu +9 V
+- 150 mm wide x 127 mm high, 4 layers: F.Cu / B.Cu signals, In1.Cu GND plane, In2.Cu +9 V
   plane. **The outline is an ESTIMATE** of #53560-A, taken from the parts
   catalogue drawing. Check it with a ruler before ordering.
 - P401 / P402 / P403 (KK-396 right-angle) are where #53560-A had them, so the
   mechanism looms plug straight in. The Profit Setter looms S705 (display),
-  S701 (keyboard), S703 (lamps) and P704 (system) plug in along the left and
-  top edges (KK-396 vertical); the owner extends them.
+  S701 (keyboard), S703 (lamps) and P704 (system) plug in along the top and
+  right edges (KK-396 vertical); the owner extends them.
+- Orientation is the true one, as the catalogue drawing reads with "LOGIC
+  BOARD 53560-A" upright: P403 on the left edge (pin 10 at the top), P401
+  then P402 along the bottom edge. The silk reads the right way up like this.
 - CH32V203C8T6 on its internal oscillator. SWD, NRST and UART TX are on J1,
   a 6-pin WCH-LinkE header.
 - All parts are on the top side. The connectors and J1 are hand-fit through-hole
@@ -29,6 +32,7 @@ pin map is [../fw/ch32/board.h](../fw/ch32/board.h).
 | schematic | `gen_capture.py` (+ `tools/schgen.py`) | `jukebox*.kicad_sch`, four sheets (mcu, mech, disp, panel); **the netlist lives in gen_capture.py** |
 | board | `build_pcb.py` (+ `placement.py`) | `jukebox.kicad_pcb`, unrouted |
 | routing | `krt_route.sh` | KiCadRoutingTools: signals, repair, planes, repair; then `tools/clean_tracks.py`, corner chamfers, checks |
+| orientation | `tools/rotate_board.py` | turns the routed board 90 degrees clockwise into its true, wide orientation (placement.py works in the page's portrait frame) |
 | silk | `finish_pcb.py` | reference placement, loom names beside each connector, board label, zone fill |
 
 ```
@@ -58,8 +62,9 @@ Once the schematic or board has been edited by hand, don't run them again.
   segments under SOIC/LQFP bodies (no solder there, so harmless).
 - About 170 mm of slow signals (mostly KB3/KB4/KB8) run on the plane layers
   In1/In2. They cut slots in the planes but don't split them.
-- Silk: 28 crowded references are hidden (R113/R114, R38, R40-R42, some driver
-  cells). The CPL and BOM still carry them.
+- Silk: 31 crowded references are hidden (R38, R40-R42, R93/R94/R98, some
+  driver cells, a few decoupling caps). The CPL and BOM still carry them.
+  Jumper and test-point refs (JP1-JP4, TP1) are placed first so they always show.
 - Signal tracks are 0.15 mm wide with 0.15 mm space (Default netclass); power
   is 0.3-0.6 mm. The largest potential difference on the board is 30 V
   (+9 V against -21 V); IPC-2221B B2 asks 0.1 mm for that.
@@ -82,6 +87,13 @@ each graded with `tools/grade.sh`:
    tracks, including a hook round J1.
 6. clean_tracks + chamfer passes; LAMP_PLAY_IN and Q405_B (which those passes
    broke) re-routed; Q405_B's T-junction redrawn with 45 degree bends.
+7. (2026-12-17) Whole board turned 90 degrees clockwise with
+   `tools/rotate_board.py` (rigid: DRC unchanged, every CPL rotation moved by
+   exactly -90) and the silk laid out again with `finish_pcb.py`. The
+   board had been drawn from the catalogue page as printed, which is the
+   #53560-A turned on its side. **Coordinates in steps 1-6 and in
+   placement.py are in the old portrait frame**: new (x, y) =
+   (100 + 150 - (old y - 100), 100 + (old x - 100)).
 
 So **never re-run `make layout` or `finish_pcb.py` over this board** once
 someone has edited it in KiCad.

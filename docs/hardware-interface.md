@@ -133,8 +133,11 @@ triggers the play cycle, so the power board stays as-is.
 Scaled off IC401's 0.1" DIP pitch (~188 px/in at 150 dpi render); the
 0.156" header pitch cross-checks, so the drawing looks close to 1:1.
 
-- Board ~5.0" x 5.9" (~127 x 150 mm), connectors on the right and bottom edges.
-- 4 mounting holes near the corners, centres ~4.3" x 5.4" apart (~109 x 137 mm).
+- Board ~5.9" wide x 5.0" high (~150 x 127 mm). The catalogue page prints the
+  drawing on its side; turned so "LOGIC BOARD 53560-A" reads upright, P403 is on
+  the left edge (pin 10 at the top) and P401 then P402 run along the bottom edge.
+  The edge names below are as the page is printed (right = bottom, bottom = left).
+- 4 mounting holes near the corners, centres ~5.4" x 4.3" apart (~137 x 109 mm).
 - Headers: right-angle 0.156" posts (Molex 49288 contacts in the cable callouts).
 - Left edge: SW-1 (slide), SW-2, SW-3 (key switches: test / load memory /
   clear), LEDs #4 9.6 V, #5 timer, #6 index, #7 music.
@@ -420,10 +423,10 @@ while idle.
 
 ## New board as built (hw/, 2026-12-16)
 
-One 4-layer board, 127 x 150 mm (ESTIMATE of the #53560-A outline; the
-owner will confirm with a ruler). P401/P402/P403 are in the old positions.
-The Profit Setter's S705/S701/S703/P704 looms plug in along the left and
-top edges. Stack-up: In1 GND plane, In2 +9 V plane, signals on F/B.
+One 4-layer board, 150 mm wide x 127 mm high (ESTIMATE of the #53560-A
+outline; the owner will confirm with a ruler). P401/P402/P403 are in the old
+positions: P403 on the left edge, P401 and P402 along the bottom. The Profit
+Setter's P704/S705 looms plug in along the top edge, S701/S703 along the right. Stack-up: In1 GND plane, In2 +9 V plane, signals on F/B.
 
 | Block | Parts |
 |-------|-------|
