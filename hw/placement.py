@@ -65,7 +65,7 @@ at('JP3', 14.6, 20.0, 90)          # S705-2: F / filament
 at('JP4', 14.6, 39.8, 90)          # S705-7: filament / F
 
 # lamp cells (Q32..Q41, R92..R111)
-for i, (x0, y) in enumerate(((78.0, 15.5), (98.0, 15.5), (118.0, 15.5), (78.0, 23.0), (98.0, 23.0))):
+for i, (x0, y) in enumerate(((82.0, 15.5), (102.0, 15.5), (122.0, 15.5), (82.0, 23.0), (102.0, 23.0))):
     q, r = 32 + 2 * i, 92 + 4 * i
     cell(x0, y, 'R%d' % r, 'Q%d' % q, 'R%d' % (r + 1), 'R%d' % (r + 2), 'Q%d' % (q + 1), 'R%d' % (r + 3))
 
@@ -74,14 +74,16 @@ for i in range(7):
     at('R%d' % (112 + i), 16.0 + (i + 1) * 3.96, 14.4, 90)
 
 # ---------------------------------------------------------------- MCU + power
-MX, MY = 68.0, 70.0
+MX, MY = 72.0, 70.0
 at('U2', MX, MY, 0)
+# +3V3 island on In2.Cu (board-relative mm), see build_pcb.py
+ISLAND_3V3 = ((58.0, 56.0), (92.0, 56.0), (92.0, 77.0), (58.0, 77.0))
 at('C7', MX + 3.2, MY + 6.4, 0)        # VDD 24
 at('C8', MX + 6.4, MY - 3.4, 90)       # VDD 36
 at('C9', MX - 3.4, MY - 6.4, 0)        # VDD 48
-at('C10', MX - 6.4, MY + 2.2, 90)      # VDDA 9 / VBAT 1
+at('C10', MX - 5.6, MY + 6.6, 0)       # VDDA 9 / VBAT 1, off the left fan-out
 at('C11', MX + 6.0, MY - 7.6, 0)       # 10 u bulk
-at('C12', MX - 6.6, MY + 6.2, 0)       # NRST
+at('C12', 89.4, 57.6, 0)               # NRST, beside J1 pin 4 (off the MCU fan-out)
 at('R1', MX + 0.6, MY - 7.4, 90)       # BOOT0
 at('J1', 86.0, 50.0, 0)                # WCH-LinkE header, pins downwards
 at('R2', MX + 1.0, MY + 9.0, 90)       # ALIVE
@@ -104,7 +106,7 @@ at('C13', 61.0, 86.0, 90)
 
 # 3.3 V -> 9 V output shifters (Q1-Q4)
 for i in range(4):
-    x, y = 74.0, 79.5 + i * 5.2
+    x, y = 77.0, 79.5 + i * 5.2
     q, r = 1 + i, 3 + 3 * i
     at('R%d' % r, x + 1.6, y, 0)                 # CMD -> base
     at('R%d' % (r + 1), x + 1.6, y + 2.0, 0)     # base pull-down

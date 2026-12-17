@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tools'))
 import pcbnew
 from sexp import parse, find, findall
-from placement import P, X0, Y0, W, H
+from placement import P, X0, Y0, W, H, ISLAND_3V3
 PREWIRE, PREVIAS = [], []
 old = lambda x, y: (x, y)
 
@@ -132,11 +132,30 @@ def main():
         z.SetThermalReliefGap(mm(0.25))
         z.SetThermalReliefSpokeWidth(mm(0.3))
         board.Add(z)
+    # +3V3 island in the In2 plane under the CH32: each 3V3 pin (VBAT 1, VDDA 9, VDD 24/36/48)
+    # drops a via to it instead of a track crossing U2's fan-out. No +9V pad sits inside it.
+    z = pcbnew.ZONE(board)
+    z.SetLayer(pcbnew.In2_Cu)
+    z.SetNet(nets['+3V3'])
+    z.SetZoneName('island_3V3')
+    z.SetAssignedPriority(1)
+    ol = z.Outline()
+    ol.NewOutline()
+    for (x, y) in ISLAND_3V3:
+        ol.Append(mm(X0 + x), mm(Y0 + y))
+    z.SetLocalClearance(mm(0.25))
+    z.SetMinThickness(mm(0.2))
+    z.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+    z.SetThermalReliefGap(mm(0.25))
+    z.SetThermalReliefSpokeWidth(mm(0.3))
+    board.Add(z)
 
-    # keep tracks and vias out from under the LQFP body (between the pad rows);
-    # KRT honours KiCad keep-out rule areas
+    # Keep-outs under IC bodies (KRT honours KiCad keep-out rule areas). Empty on this
+    # board: a keep-out under U2 left no room for the VSS/VDD pin stubs and plane vias
+    # inside the pad ring, and 7 nets stayed open until it was lifted (hw/README.md).
+    BODY_KEEPOUT = ()
     for fp in board.GetFootprints():
-        if fp.GetReference() not in ('U2',):
+        if fp.GetReference() not in BODY_KEEPOUT:
             continue
         fab = [g for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.F_Fab]
         bb = fab[0].GetBoundingBox()
